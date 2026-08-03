@@ -1,25 +1,42 @@
 from flask import request, jsonify
+from flask_jwt_extended import create_access_token, get_jwt_identity
+from werkzeug.security import generate_password_hash, check_password_hash
+
 from extensions import db
 from models.user import User
-from schemas.user_schema import user_schema
-from flask_jwt_extended import create_access_token
-from werkzeug.security import generate_password_hash, check_password_hash
+
+
+def admin_required():
+    user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+
+    if not user or user.role != "admin":
+        return jsonify({"message": "Admin access required"}), 403
+
+    return None
 
 
 def register():
     data = request.json
 
+    if User.query.filter_by(email=data["email"]).first():
+        return jsonify({"message": "Email already exists"}), 400
+
     user = User(
         name=data["name"],
         email=data["email"],
-        password=generate_password_hash(data["password"]),
-        role=data.get("role", "member")
+        password=generate_password_hash(data["password"])
     )
 
     db.session.add(user)
     db.session.commit()
 
-    return jsonify(user_schema.dump(user)), 201
+    return jsonify({
+        "id": user.id,
+        "name": user.name,
+        "email": user.email,
+        "role": user.role
+    }), 201
 
 
 def login():
@@ -27,12 +44,20 @@ def login():
 
     user = User.query.filter_by(email=data["email"]).first()
 
-    if not user or not check_password_hash(user.password, data["password"]):
+    if not user:
         return jsonify({"message": "Invalid credentials"}), 401
 
-    token = create_access_token(identity=user.id)
+    if not check_password_hash(user.password, data["password"]):
+        return jsonify({"message": "Invalid credentials"}), 401
+
+    token = create_access_token(identity=str(user.id))
 
     return jsonify({
         "token": token,
-        "user": user_schema.dump(user)
+        "user": {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "role": user.role
+        }
     })
