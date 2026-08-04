@@ -2,6 +2,7 @@ from flask import Flask
 from flask_cors import CORS
 from flask_jwt_extended import jwt_required
 from extensions import db, migrate, jwt
+from controllers.auth_controller import admin_required
 
 app = Flask(__name__)
 
@@ -57,25 +58,25 @@ def update_me():
 
 
 @app.route("/users", methods=["GET"])
-@jwt_required()
+@admin_required
 def get_users():
     return user_controller.get_users()
 
 
 @app.route("/users/<int:id>", methods=["GET"])
-@jwt_required()
+@admin_required
 def get_user(id):
     return user_controller.get_user(id)
 
 
 @app.route("/users/<int:id>", methods=["PATCH"])
-@jwt_required()
+@admin_required
 def update_user(id):
     return user_controller.update_user(id)
 
 
 @app.route("/users/<int:id>", methods=["DELETE"])
-@jwt_required()
+@admin_required
 def delete_user(id):
     return user_controller.delete_user(id)
 
@@ -83,25 +84,25 @@ def delete_user(id):
 # Trainers
 
 @app.route("/trainers", methods=["GET"])
-@jwt_required()
+@admin_required
 def get_trainers():
     return trainer_controller.get_trainers()
 
 
 @app.route("/trainers", methods=["POST"])
-@jwt_required()
+@admin_required
 def create_trainer():
     return trainer_controller.create_trainer()
 
 
 @app.route("/trainers/<int:id>", methods=["PATCH"])
-@jwt_required()
+@admin_required
 def update_trainer(id):
     return trainer_controller.update_trainer(id)
 
 
 @app.route("/trainers/<int:id>", methods=["DELETE"])
-@jwt_required()
+@admin_required
 def delete_trainer(id):
     return trainer_controller.delete_trainer(id)
 
@@ -115,19 +116,19 @@ def get_my_membership():
 
 
 @app.route("/memberships", methods=["GET"])
-@jwt_required()
+@admin_required
 def get_memberships():
     return membership_controller.get_memberships()
 
 
 @app.route("/memberships", methods=["POST"])
-@jwt_required()
+@admin_required
 def create_membership():
     return membership_controller.create_membership()
 
 
 @app.route("/memberships/<int:id>", methods=["PATCH"])
-@jwt_required()
+@admin_required
 def update_membership(id):
     return membership_controller.update_membership(id)
 
@@ -135,25 +136,25 @@ def update_membership(id):
 # Exercises
 
 @app.route("/exercises", methods=["GET"])
-@jwt_required()
+@admin_required
 def get_exercises():
     return exercise_controller.get_exercises()
 
 
 @app.route("/exercises", methods=["POST"])
-@jwt_required()
+@admin_required
 def create_exercise():
     return exercise_controller.create_exercise()
 
 
 @app.route("/exercises/<int:id>", methods=["PATCH"])
-@jwt_required()
+@admin_required
 def update_exercise(id):
     return exercise_controller.update_exercise(id)
 
 
 @app.route("/exercises/<int:id>", methods=["DELETE"])
-@jwt_required()
+@admin_required
 def delete_exercise(id):
     return exercise_controller.delete_exercise(id)
 
@@ -167,25 +168,25 @@ def get_my_workout_plan():
 
 
 @app.route("/workoutplans", methods=["GET"])
-@jwt_required()
+@admin_required
 def get_workout_plans():
     return workout_plan_controller.get_workout_plans()
 
 
 @app.route("/workoutplans", methods=["POST"])
-@jwt_required()
+@admin_required
 def create_workout_plan():
     return workout_plan_controller.create_workout_plan()
 
 
 @app.route("/workoutplans/<int:id>", methods=["PATCH"])
-@jwt_required()
+@admin_required
 def update_workout_plan(id):
     return workout_plan_controller.update_workout_plan(id)
 
 
 @app.route("/workoutplans/<int:id>", methods=["DELETE"])
-@jwt_required()
+@admin_required
 def delete_workout_plan(id):
     return workout_plan_controller.delete_workout_plan(id)
 
