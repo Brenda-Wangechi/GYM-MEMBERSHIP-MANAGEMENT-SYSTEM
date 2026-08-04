@@ -15,7 +15,7 @@ import Contact from "./pages/Contact";
 
 import AdminDashboard from "./pages/AdminDashboard";
 import MemberDashboard from "./pages/MemberDashboard";
-
+import NotFound from "./pages/NotFound";
 
 const App = () => {
   return (
@@ -72,6 +72,7 @@ const App = () => {
             </ProtectedRoute>
           }
         />
+        <Route path="*" element={<NotFound />} />
 
 
       </Routes>
