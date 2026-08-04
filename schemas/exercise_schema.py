@@ -5,7 +5,8 @@ class ExerciseSchema(ma.SQLAlchemyAutoSchema):
     class Meta:
         model = Exercise
         load_instance = True
-        include_relationships = True
+        fields = ("id", "name", "description", "muscle_group")
 
 exercise_schema = ExerciseSchema()
 exercises_schema = ExerciseSchema(many=True)
+

@@ -5,7 +5,8 @@ class TrainerSchema(ma.SQLAlchemyAutoSchema):
     class Meta:
         model = Trainer
         load_instance = True
-        include_relationships = True
+        fields = ("id", "name", "email")
 
 trainer_schema = TrainerSchema()
 trainers_schema = TrainerSchema(many=True)
+
