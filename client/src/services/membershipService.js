@@ -28,3 +28,25 @@ export const createMembership = async (data) => {
   });
 
 };
+
+export const updateMembership = async (id, data) => {
+
+  return await apiFetch(`/memberships/${id}`, {
+
+    method: "PATCH",
+
+    body: JSON.stringify(data),
+
+  });
+
+};
+
+export const deleteMembership = async (id) => {
+
+  return await apiFetch(`/memberships/${id}`, {
+
+    method: "DELETE",
+
+  });
+
+};

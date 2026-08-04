@@ -20,3 +20,25 @@ export const createExercise = async(data)=>{
   });
 
 };
+
+export const updateExercise = async (id, data) => {
+
+  return await apiFetch(`/exercises/${id}`, {
+
+    method: "PATCH",
+
+    body: JSON.stringify(data),
+
+  });
+
+};
+
+export const deleteExercise = async (id) => {
+
+  return await apiFetch(`/exercises/${id}`, {
+
+    method: "DELETE",
+
+  });
+
+};
