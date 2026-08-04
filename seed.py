@@ -71,6 +71,30 @@ def seed():
         db.session.flush()
 
         # ------------------------------------------------------------------
+        # WORKOUT PLANS
+        # ------------------------------------------------------------------
+        plans = [
+            WorkoutPlan(
+                name="Full Body Strength",
+                description="A complete strength program covering all major muscle groups.",
+                trainer_id=trainers[0].id,
+            ),
+            WorkoutPlan(
+                name="Upper Body Focus",
+                description="Targets chest, back, shoulders, and arms.",
+                trainer_id=trainers[1].id,
+            ),
+            WorkoutPlan(
+                name="Cardio & Core",
+                description="Improves endurance and core strength.",
+                trainer_id=trainers[2].id,
+            ),
+        ]
+
+        db.session.add_all(plans)
+        db.session.flush()
+
+        # ------------------------------------------------------------------
         # MEMBERSHIPS
         # ------------------------------------------------------------------
         memberships = [
@@ -79,24 +103,28 @@ def seed():
                 start_date=today,
                 expiry_date=today + timedelta(days=365),
                 user_id=users[1].id,
+                workout_plan_id=plans[0].id,
             ),
             Membership(
                 membership_type="Basic Plan",
                 start_date=today,
                 expiry_date=today + timedelta(days=180),
                 user_id=users[2].id,
+                workout_plan_id=plans[1].id,
             ),
             Membership(
                 membership_type="VIP Plan",
                 start_date=today,
                 expiry_date=today + timedelta(days=365),
                 user_id=users[3].id,
+                workout_plan_id=plans[2].id,
             ),
             Membership(
                 membership_type="Premium Plan",
                 start_date=today,
                 expiry_date=today + timedelta(days=90),
                 user_id=users[4].id,
+                workout_plan_id=plans[0].id,
             ),
         ]
 
@@ -152,30 +180,6 @@ def seed():
         db.session.flush()
 
         # ------------------------------------------------------------------
-        # WORKOUT PLANS
-        # ------------------------------------------------------------------
-        plans = [
-            WorkoutPlan(
-                name="Full Body Strength",
-                description="A complete strength program covering all major muscle groups.",
-                trainer_id=trainers[0].id,
-            ),
-            WorkoutPlan(
-                name="Upper Body Focus",
-                description="Targets chest, back, shoulders, and arms.",
-                trainer_id=trainers[1].id,
-            ),
-            WorkoutPlan(
-                name="Cardio & Core",
-                description="Improves endurance and core strength.",
-                trainer_id=trainers[2].id,
-            ),
-        ]
-
-        db.session.add_all(plans)
-        db.session.flush()
-
-        # ------------------------------------------------------------------
         # WORKOUT PLAN EXERCISES (sets, reps, rest_time in seconds)
         # ------------------------------------------------------------------
         plan_exercises = [
@@ -214,3 +218,4 @@ def seed():
 
 if __name__ == "__main__":
     seed()
+
