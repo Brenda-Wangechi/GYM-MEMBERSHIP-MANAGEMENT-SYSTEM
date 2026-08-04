@@ -11,7 +11,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import MembershipPlans from "./pages/MembershipPlans";
 import Contact from "./pages/Contact";
-import Dashboard from "./pages/Dashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import MemberDashboard from "./pages/MemberDashboard";
 
 const App = () => {
   return (
@@ -26,7 +27,8 @@ const App = () => {
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/member/dashboard" element={<MemberDashboard />} />
       </Routes>
 
       <Footer />
