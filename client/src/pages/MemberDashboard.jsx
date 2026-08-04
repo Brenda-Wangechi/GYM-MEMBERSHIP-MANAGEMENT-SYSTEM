@@ -1,24 +1,76 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   User,
   CreditCard,
   Dumbbell,
   Calendar,
-  ArrowRight,
   ShieldCheck,
   Clock,
+  Activity,
 } from "lucide-react";
 
 import StatsCard from "../components/StatsCard";
+import Loader from "../components/Loader";
+
+import { getMyProfile } from "../services/userService";
+import { getMyMembership } from "../services/membershipService";
+import { getMyWorkoutPlan } from "../services/workoutService";
 
 const MemberDashboard = () => {
+  const [profile, setProfile] = useState(null);
+  const [membership, setMembership] = useState(null);
+  const [workout, setWorkout] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const loadData = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const [p, m, w] = await Promise.allSettled([
+          getMyProfile(),
+          getMyMembership(),
+          getMyWorkoutPlan(),
+        ]);
+
+        if (p.status === "fulfilled") setProfile(p.value);
+        if (m.status === "fulfilled") setMembership(m.value);
+        if (w.status === "fulfilled") setWorkout(w.value);
+
+        if (p.status === "rejected" && m.status === "rejected" && w.status === "rejected") {
+          setError("Could not load your data. Please ensure the backend is running.");
+        }
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-100 p-6">
+        <Loader text="Loading your dashboard..." />
+      </div>
+    );
+  }
+
+  const statusText = membership?.status || "Active";
+  const renewalDate = membership?.expiry_date || "—";
+  const planName = workout?.name || "—";
+  const memberName = profile?.name || "there";
+
   return (
     <div className="min-h-screen bg-gray-100 p-6">
 
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800">
-          Welcome Back 👋
+          Welcome Back, {memberName} 👋
         </h1>
 
         <p className="text-gray-600">
@@ -26,203 +78,93 @@ const MemberDashboard = () => {
         </p>
       </div>
 
+      {error && (
+        <p className="bg-yellow-100 text-yellow-700 p-3 rounded mb-6">{error}</p>
+      )}
+
       {/* Statistics */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-
         <StatsCard
           icon={<User className="text-green-500" size={32} />}
           label="Profile Status"
-          value="Complete"
+          value={profile ? "Complete" : "—"}
         />
-
         <StatsCard
           icon={<CreditCard className="text-blue-500" size={32} />}
           label="Membership"
-          value="Active"
+          value={statusText}
         />
-
         <StatsCard
           icon={<Dumbbell className="text-purple-500" size={32} />}
           label="Workout Plan"
-          value="Assigned"
+          value={planName}
         />
-
         <StatsCard
           icon={<Calendar className="text-orange-500" size={32} />}
           label="Renewal Date"
-          value="30 Aug 2026"
+          value={renewalDate}
         />
-
       </div>
 
-      {/* Quick Actions */}
-      <div className="mt-10">
-
-        <h2 className="text-2xl font-bold text-gray-800 mb-5">
-          Quick Actions
-        </h2>
-
-        <div className="grid md:grid-cols-3 gap-6">
-
-          <div className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-            <h3 className="text-lg font-semibold">
-              My Profile
-            </h3>
-
-            <p className="text-gray-600 mt-2">
-              View and update your personal information.
-            </p>
-
-            <button className="mt-4 flex items-center text-green-600 font-semibold">
-              View
-              <ArrowRight size={18} className="ml-2" />
-            </button>
-          </div>
-
-          <div className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-            <h3 className="text-lg font-semibold">
-              Membership
-            </h3>
-
-            <p className="text-gray-600 mt-2">
-              Check your membership status and renewal details.
-            </p>
-
-            <button className="mt-4 flex items-center text-green-600 font-semibold">
-              View
-              <ArrowRight size={18} className="ml-2" />
-            </button>
-          </div>
-
-          <div className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-            <h3 className="text-lg font-semibold">
-              Workout Plan
-            </h3>
-
-            <p className="text-gray-600 mt-2">
-              View your assigned exercises and schedule.
-            </p>
-
-            <button className="mt-4 flex items-center text-green-600 font-semibold">
-              View
-              <ArrowRight size={18} className="ml-2" />
-            </button>
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* Membership Summary */}
+      {/* Membership Summary & Workout */}
       <div className="grid lg:grid-cols-2 gap-6 mt-10">
 
+        {/* Membership Summary */}
         <div className="bg-white rounded-xl shadow p-6">
-
-          <h2 className="text-2xl font-bold mb-6">
-            Membership Summary
-          </h2>
+          <h2 className="text-2xl font-bold mb-6">Membership Summary</h2>
 
           <div className="space-y-5">
-
             <div className="flex items-center gap-4">
               <ShieldCheck className="text-green-600" size={28} />
-
               <div>
-                <p className="text-gray-500 text-sm">
-                  Membership Status
-                </p>
-
-                <h3 className="font-semibold text-lg">
-                  Active
-                </h3>
+                <p className="text-gray-500 text-sm">Membership Status</p>
+                <h3 className="font-semibold text-lg">{statusText}</h3>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
               <Calendar className="text-orange-500" size={28} />
-
               <div>
-                <p className="text-gray-500 text-sm">
-                  Expiry Date
-                </p>
-
-                <h3 className="font-semibold text-lg">
-                  30 August 2026
-                </h3>
+                <p className="text-gray-500 text-sm">Expiry Date</p>
+                <h3 className="font-semibold text-lg">{renewalDate}</h3>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
-              <User className="text-blue-500" size={28} />
-
+              <Activity className="text-blue-500" size={28} />
               <div>
-                <p className="text-gray-500 text-sm">
-                  Assigned Trainer
-                </p>
-
+                <p className="text-gray-500 text-sm">Membership Type</p>
                 <h3 className="font-semibold text-lg">
-                  John Mwangi
+                  {membership?.membership_type || "—"}
                 </h3>
               </div>
             </div>
-
           </div>
-
         </div>
 
-        {/* Upcoming Workout */}
+        {/* Workout Plan */}
         <div className="bg-white rounded-xl shadow p-6">
-
-          <h2 className="text-2xl font-bold mb-6">
-            Upcoming Workout
-          </h2>
+          <h2 className="text-2xl font-bold mb-6">Workout Plan</h2>
 
           <div className="space-y-5">
-
             <div className="flex items-center gap-4">
               <Dumbbell className="text-purple-500" size={28} />
-
               <div>
-                <p className="text-gray-500 text-sm">
-                  Workout Plan
-                </p>
-
-                <h3 className="font-semibold text-lg">
-                  Full Body Strength
-                </h3>
+                <p className="text-gray-500 text-sm">Workout Plan</p>
+                <h3 className="font-semibold text-lg">{planName}</h3>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
               <Clock className="text-green-600" size={28} />
-
               <div>
-                <p className="text-gray-500 text-sm">
-                  Next Session
-                </p>
-
+                <p className="text-gray-500 text-sm">Description</p>
                 <h3 className="font-semibold text-lg">
-                  Monday • 8:00 AM
+                  {workout?.description || "No description available."}
                 </h3>
               </div>
             </div>
-
-            <div className="flex items-center gap-4">
-              <Calendar className="text-blue-500" size={28} />
-
-              <div>
-                <p className="text-gray-500 text-sm">
-                  Duration
-                </p>
-
-                <h3 className="font-semibold text-lg">
-                  60 Minutes
-                </h3>
-              </div>
-            </div>
-
           </div>
-
         </div>
 
       </div>
