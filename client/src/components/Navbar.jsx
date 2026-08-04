@@ -1,113 +1,97 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
-import { Dumbbell, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Dumbbell, LogOut, UserCircle } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+
+const navLinkClass = ({ isActive }) =>
+  `transition${
+    isActive ? " text-green-600 font-semibold" : " hover:text-green-600"
+  }`;
 
 const Navbar = () => {
-  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const { user, isAuthenticated, logout } = useAuth();
 
-  const links = [
-    { name: "Home", path: "/" },
-    { name: "About", path: "/about" },
-    { name: "Services", path: "/services" },
-    { name: "Membership Plans", path: "/membership-plans" },
-    { name: "Contact", path: "/contact" },
-  ];
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
+  const dashboardLink = () => {
+    if (!user) return "/login";
+
+    if (user.role === "admin") {
+      return "/admin/dashboard";
+    }
+
+    return "/member/dashboard";
+  };
 
   return (
-    <nav className="bg-gray-900 text-white px-6 py-4 shadow-md">
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-
+    <nav className="bg-white shadow-md">
+      <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
         {/* Logo */}
-        <NavLink to="/" className="flex items-center gap-2">
-          <Dumbbell className="text-green-500" size={32} />
-          <span className="text-xl font-bold">
-            Fit<span className="text-green-500">Gym</span>
-          </span>
+        <NavLink to="/" end className="flex items-center gap-2">
+          <Dumbbell className="text-green-600" size={32} />
+          <h1 className="text-2xl font-bold">
+            Fit<span className="text-green-600">Gym</span>
+          </h1>
         </NavLink>
 
-
-        {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8">
-          {links.map((link) => (
-            <NavLink
-              key={link.path}
-              to={link.path}
-              className={({ isActive }) =>
-                isActive
-                  ? "text-green-500 font-semibold"
-                  : "hover:text-green-500 transition"
-              }
-            >
-              {link.name}
-            </NavLink>
-          ))}
-        </div>
-
-
-        {/* Auth Buttons */}
-        <div className="hidden md:flex items-center gap-3">
-          <NavLink
-            to="/login"
-            className="border border-green-500 text-green-500 px-5 py-2 rounded-lg hover:bg-green-500 hover:text-white transition"
-          >
-            Login
+        {/* Links */}
+        <div className="hidden md:flex items-center gap-6">
+          <NavLink to="/" end className={navLinkClass}>
+            Home
           </NavLink>
-
-          <NavLink
-            to="/register"
-            className="bg-green-500 px-5 py-2 rounded-lg hover:bg-green-600 transition"
-          >
-            Register
+          <NavLink to="/about" className={navLinkClass}>
+            About
+          </NavLink>
+          <NavLink to="/services" className={navLinkClass}>
+            Services
+          </NavLink>
+          <NavLink to="/membership-plans" className={navLinkClass}>
+            Membership Plans
+          </NavLink>
+          <NavLink to="/contact" className={navLinkClass}>
+            Contact
           </NavLink>
         </div>
 
+        {/* Authentication */}
+        <div className="flex items-center gap-4">
+          {isAuthenticated ? (
+            <>
+              <NavLink
+                to={dashboardLink()}
+                className="flex items-center gap-2 text-green-600 font-semibold"
+              >
+                <UserCircle size={22} />
+                Dashboard
+              </NavLink>
 
-        {/* Mobile Menu Button */}
-        <button
-          className="md:hidden"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
-
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"
+              >
+                <LogOut size={18} />
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className="text-green-600 font-semibold">
+                Login
+              </NavLink>
+              <NavLink
+                to="/register"
+                className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+              >
+                Register
+              </NavLink>
+            </>
+          )}
+        </div>
       </div>
-
-
-      {/* Mobile Menu */}
-      {open && (
-        <div className="md:hidden mt-4 flex flex-col gap-4">
-
-          {links.map((link) => (
-            <NavLink
-              key={link.path}
-              to={link.path}
-              onClick={() => setOpen(false)}
-              className="hover:text-green-500"
-            >
-              {link.name}
-            </NavLink>
-          ))}
-
-          <NavLink
-            to="/login"
-            className="text-green-500"
-            onClick={() => setOpen(false)}
-          >
-            Login
-          </NavLink>
-
-          <NavLink
-            to="/register"
-            className="bg-green-500 text-center py-2 rounded-lg"
-            onClick={() => setOpen(false)}
-          >
-            Register
-          </NavLink>
-
-        </div>
-      )}
-
     </nav>
   );
 };

@@ -4,7 +4,6 @@ import {
   Users,
   CreditCard,
   Dumbbell,
-  UserCircle,
   Activity,
   ClipboardList,
   LogOut,
@@ -13,7 +12,6 @@ import {
 const Sidebar = ({ role = "member", onNavigate, active = "dashboard" }) => {
   const items = [
     { key: "dashboard", label: "Dashboard", icon: <LayoutDashboard size={20} /> },
-    { key: "profile", label: "Profile", icon: <UserCircle size={20} /> },
     { key: "membership", label: "Membership", icon: <CreditCard size={20} /> },
     { key: "workouts", label: "Workout Plans", icon: <ClipboardList size={20} /> },
   ];
