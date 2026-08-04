@@ -28,3 +28,25 @@ export const getUsers = async () => {
   return await apiFetch("/users");
 
 };
+
+export const updateUser = async (id, data) => {
+
+  return await apiFetch(`/users/${id}`, {
+
+    method: "PATCH",
+
+    body: JSON.stringify(data),
+
+  });
+
+};
+
+export const deleteUser = async (id) => {
+
+  return await apiFetch(`/users/${id}`, {
+
+    method: "DELETE",
+
+  });
+
+};
