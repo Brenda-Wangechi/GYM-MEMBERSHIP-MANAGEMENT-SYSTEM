@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   Clock,
   Activity,
+  UserCircle,
 } from "lucide-react";
 
 import StatsCard from "../components/StatsCard";
@@ -14,12 +15,10 @@ import Loader from "../components/Loader";
 
 import { getMyProfile } from "../services/userService";
 import { getMyMembership } from "../services/membershipService";
-import { getMyWorkoutPlan } from "../services/workoutService";
 
 const MemberDashboard = () => {
   const [profile, setProfile] = useState(null);
   const [membership, setMembership] = useState(null);
-  const [workout, setWorkout] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -28,17 +27,15 @@ const MemberDashboard = () => {
       setLoading(true);
       setError("");
       try {
-        const [p, m, w] = await Promise.allSettled([
+        const [p, m] = await Promise.allSettled([
           getMyProfile(),
           getMyMembership(),
-          getMyWorkoutPlan(),
         ]);
 
         if (p.status === "fulfilled") setProfile(p.value);
         if (m.status === "fulfilled") setMembership(m.value);
-        if (w.status === "fulfilled") setWorkout(w.value);
 
-        if (p.status === "rejected" && m.status === "rejected" && w.status === "rejected") {
+        if (p.status === "rejected" && m.status === "rejected") {
           setError("Could not load your data. Please ensure the backend is running.");
         }
       } catch (err) {
@@ -59,22 +56,25 @@ const MemberDashboard = () => {
     );
   }
 
+  // Everything flows from the backend models via the membership response.
+  const workoutPlan = membership?.workout_plan || null;
+  const trainer = workoutPlan?.trainer || null;
+
   const statusText = membership?.status || "Active";
   const renewalDate = membership?.expiry_date || "—";
-  const planName = workout?.name || "—";
+  const planName = workoutPlan?.name || "—";
+  const trainerName = trainer?.name || "—";
   const memberName = profile?.name || "there";
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
-
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800">
           Welcome Back, {memberName} 👋
         </h1>
-
         <p className="text-gray-600">
-          View your membership details and workout information.
+          View your membership details, assigned trainer, and workout plan.
         </p>
       </div>
 
@@ -108,7 +108,6 @@ const MemberDashboard = () => {
 
       {/* Membership Summary & Workout */}
       <div className="grid lg:grid-cols-2 gap-6 mt-10">
-
         {/* Membership Summary */}
         <div className="bg-white rounded-xl shadow p-6">
           <h2 className="text-2xl font-bold mb-6">Membership Summary</h2>
@@ -142,11 +141,19 @@ const MemberDashboard = () => {
           </div>
         </div>
 
-        {/* Workout Plan */}
+        {/* Assigned Trainer & Workout Plan */}
         <div className="bg-white rounded-xl shadow p-6">
-          <h2 className="text-2xl font-bold mb-6">Workout Plan</h2>
+          <h2 className="text-2xl font-bold mb-6">Assigned Trainer & Workout Plan</h2>
 
           <div className="space-y-5">
+            <div className="flex items-center gap-4">
+              <UserCircle className="text-green-600" size={28} />
+              <div>
+                <p className="text-gray-500 text-sm">Assigned Trainer</p>
+                <h3 className="font-semibold text-lg">{trainerName}</h3>
+              </div>
+            </div>
+
             <div className="flex items-center gap-4">
               <Dumbbell className="text-purple-500" size={28} />
               <div>
@@ -160,15 +167,48 @@ const MemberDashboard = () => {
               <div>
                 <p className="text-gray-500 text-sm">Description</p>
                 <h3 className="font-semibold text-lg">
-                  {workout?.description || "No description available."}
+                  {workoutPlan?.description || "No description available."}
                 </h3>
               </div>
             </div>
           </div>
         </div>
-
       </div>
 
+      {/* Workout Plan Exercises */}
+      {workoutPlan?.exercises?.length > 0 && (
+        <div className="bg-white rounded-xl shadow p-6 mt-10">
+          <h2 className="text-2xl font-bold mb-6">Workout Plan Exercises</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="bg-gray-50 text-gray-500 text-sm">
+                <tr>
+                  <th className="p-4">Exercise</th>
+                  <th className="p-4">Muscle Group</th>
+                  <th className="p-4">Sets</th>
+                  <th className="p-4">Reps</th>
+                  <th className="p-4">Rest (sec)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {workoutPlan.exercises.map((item, index) => (
+                  <tr key={index} className="hover:bg-gray-50">
+                    <td className="p-4 font-medium">
+                      {item.exercise?.name || "—"}
+                    </td>
+                    <td className="p-4 text-gray-600">
+                      {item.exercise?.muscle_group || "—"}
+                    </td>
+                    <td className="p-4 text-gray-600">{item.sets}</td>
+                    <td className="p-4 text-gray-600">{item.repetitions}</td>
+                    <td className="p-4 text-gray-600">{item.rest_time}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
