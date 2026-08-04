@@ -82,16 +82,25 @@ Each member has one membership.
 
 # Technologies Used
 
+### Backend
+
 - Python 3
 - Flask
 - Flask SQLAlchemy
 - Flask Migrate
 - Flask Marshmallow
-- Marshmallow
 - Flask JWT Extended
-- Flask RESTful
+- Flask CORS
 - SQLite (Development)
 - PostgreSQL (Production Ready)
+
+### Frontend
+
+- React 19
+- Vite
+- Tailwind CSS 4
+- React Router DOM
+- Lucide React (icons)
 
 ---
 
@@ -100,35 +109,49 @@ Each member has one membership.
 ```
 Gym-Membership-Management-System/
 │
-├── app/
-│   ├── controllers/
-│   │   ├── auth_controller.py
-│   │   ├── user_controller.py
-│   │   ├── membership_controller.py
-│   │   ├── trainer_controller.py
-│   │   ├── workout_controller.py
-│   │   └── exercise_controller.py
-│   │
-│   ├── routes/
-│   │   ├── auth_routes.py
-│   │   ├── user_routes.py
-│   │   ├── membership_routes.py
-│   │   ├── trainer_routes.py
-│   │   ├── workout_routes.py
-│   │   └── exercise_routes.py
-│   │
-│   ├── models.py
-│   ├── schemas.py
-│   ├── config.py
-│   ├── extensions.py
-│   └── __init__.py
+├── app.py                          # Entry point & all API routes
+├── extensions.py                   # Flask extensions (db, migrate, jwt)
+├── seed.py                         # Database seeder with demo data
+├── Pipfile                         # Python dependencies (Pipenv)
 │
-├── migrations/
-├── instance/
-├── requirements.txt
-├── run.py
-├── .env
-└── README.md
+├── controllers/
+│   ├── auth_controller.py
+│   ├── user_controller.py
+│   ├── membership_controller.py
+│   ├── trainer_controller.py
+│   ├── workout_plan_controller.py
+│   └── exercise_controller.py
+│
+├── models/
+│   ├── user.py
+│   ├── trainer.py
+│   ├── membership.py
+│   ├── workout_plan.py
+│   ├── exercise.py
+│   └── workout_plan_exercise.py
+│
+├── schemas/
+│   ├── user_schema.py
+│   ├── membership_schema.py
+│   ├── trainer_schema.py
+│   ├── workout_plan_schema.py
+│   ├── exercise_schema.py
+│   └── workout_plan_exercise_schema.py
+│
+├── migrations/                     # Alembic migration scripts
+├── instance/                       # SQLite database location
+│
+└── client/                         # React frontend
+    ├── index.html
+    ├── package.json
+    ├── vite.config.js
+    └── src/
+        ├── App.jsx
+        ├── main.jsx
+        ├── components/
+        ├── context/
+        ├── pages/
+        └── services/
 ```
 
 ---
@@ -221,28 +244,31 @@ venv\Scripts\activate
 
 ## Install Dependencies
 
+This project uses **Pipenv** to manage Python dependencies. Install them from the `Pipfile`:
+
 ```bash
-pip install -r requirements.txt
+pip install pipenv
+pipenv install
 ```
 
-or
+The key packages are:
 
 ```bash
-pip install Flask Flask-SQLAlchemy Flask-Migrate Flask-Marshmallow marshmallow-sqlalchemy Flask-JWT-Extended Flask-RESTful python-dotenv Flask-Cors
+Flask Flask-SQLAlchemy Flask-Migrate Flask-Marshmallow marshmallow-sqlalchemy Flask-JWT-Extended Flask-Cors python-dotenv psycopg2-binary
 ```
 
 ---
 
 ## Environment Variables
 
-Create a `.env` file.
+The application is configured directly in `app.py` (SQLite database and a JWT secret key). For a production deployment, you can override these via a `.env` file.
 
 ```
 SECRET_KEY=your-secret-key
 
 JWT_SECRET_KEY=your-jwt-secret
 
-DATABASE_URL=sqlite:///gym.db
+DATABASE_URL=sqlite:///gymflow.db
 ```
 
 ---
@@ -269,16 +295,52 @@ flask db upgrade
 
 ---
 
-# Run the Application
+# Frontend Setup
 
 ```bash
-python run.py
+cd client
+npm install
+npm run dev
 ```
 
-or
+The React app will be available at `http://localhost:5173`.
+
+---
+
+# Database Seeding
+
+To populate the database with demo data:
 
 ```bash
-flask run
+python seed.py
+```
+
+This creates sample users, trainers, workout plans, exercises, and memberships.
+
+**Demo credentials:**
+
+| Role   | Email               | Password     |
+|--------|---------------------|--------------|
+| Admin  | admin@fitgym.com    | admin123     |
+| Member | john@example.com    | password123  |
+
+---
+
+# Run the Application
+
+Start the Flask API server:
+
+```bash
+python app.py
+```
+
+The API server will run on `http://localhost:5000`.
+
+To run the frontend (in a separate terminal):
+
+```bash
+cd client
+npm run dev
 ```
 
 ---
@@ -287,69 +349,68 @@ flask run
 
 ## Authentication
 
-| Method | Endpoint | Description |
-|---------|----------|-------------|
-| POST | /auth/register | Register User |
-| POST | /auth/login | Login |
+| Method | Endpoint        | Access | Description     |
+|--------|-----------------|--------|-----------------|
+| POST   | /register       | Public | Register User   |
+| POST   | /login          | Public | Login           |
 
 ---
 
 ## Users
 
-| Method | Endpoint |
-|---------|----------|
-| GET | /users |
-| GET | /users/<id> |
-| PATCH | /users/<id> |
-| DELETE | /users/<id> |
+| Method | Endpoint        | Access | Description           |
+|--------|-----------------|--------|-----------------------|
+| GET    | /users/me       | Member | Get own profile       |
+| PATCH  | /users/me       | Member | Update own profile    |
+| GET    | /users          | Admin  | List all users        |
+| GET    | /users/<id>     | Admin  | Get user by ID        |
+| PATCH  | /users/<id>     | Admin  | Update any user       |
+| DELETE | /users/<id>     | Admin  | Delete user           |
 
 ---
 
 ## Memberships
 
-| Method | Endpoint |
-|---------|----------|
-| POST | /memberships |
-| GET | /memberships |
-| GET | /memberships/<id> |
-| PATCH | /memberships/<id> |
-| DELETE | /memberships/<id> |
+| Method | Endpoint              | Access | Description               |
+|--------|-----------------------|--------|---------------------------|
+| GET    | /memberships/me       | Member | Get own membership        |
+| GET    | /memberships          | Admin  | List all memberships      |
+| POST   | /memberships          | Admin  | Create membership         |
+| PATCH  | /memberships/<id>     | Admin  | Update membership         |
 
 ---
 
 ## Trainers
 
-| Method | Endpoint |
-|---------|----------|
-| POST | /trainers |
-| GET | /trainers |
-| GET | /trainers/<id> |
-| PATCH | /trainers/<id> |
-| DELETE | /trainers/<id> |
+| Method | Endpoint        | Access | Description      |
+|--------|-----------------|--------|------------------|
+| GET    | /trainers       | Admin  | List all trainers|
+| POST   | /trainers       | Admin  | Add trainer      |
+| PATCH  | /trainers/<id>  | Admin  | Update trainer   |
+| DELETE | /trainers/<id>  | Admin  | Delete trainer   |
 
 ---
 
 ## Workout Plans
 
-| Method | Endpoint |
-|---------|----------|
-| POST | /workouts |
-| GET | /workouts |
-| GET | /workouts/<id> |
-| PATCH | /workouts/<id> |
-| DELETE | /workouts/<id> |
+| Method | Endpoint              | Access | Description              |
+|--------|-----------------------|--------|--------------------------|
+| GET    | /workoutplans/me      | Member | Get own workout plan     |
+| GET    | /workoutplans         | Admin  | List all workout plans   |
+| POST   | /workoutplans         | Admin  | Create workout plan      |
+| PATCH  | /workoutplans/<id>    | Admin  | Update workout plan      |
+| DELETE | /workoutplans/<id>    | Admin  | Delete workout plan      |
 
 ---
 
 ## Exercises
 
-| Method | Endpoint |
-|---------|----------|
-| POST | /exercises |
-| GET | /exercises |
-| GET | /exercises/<id> |
-| PATCH | /exercises/<id> |
-| DELETE | /exercises/<id> |
+| Method | Endpoint        | Access | Description      |
+|--------|-----------------|--------|------------------|
+| GET    | /exercises      | Admin  | List all exercises|
+| POST   | /exercises      | Admin  | Create exercise  |
+| PATCH  | /exercises/<id> | Admin  | Update exercise  |
+| DELETE | /exercises/<id> | Admin  | Delete exercise  |
 
 ---
 
