@@ -3,7 +3,10 @@ import { Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+
 import ProtectedRoute from "./components/ProtectedRoute";
+import GuestRoute from "./components/GuestRoute";
+
 
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -15,71 +18,132 @@ import Contact from "./pages/Contact";
 
 import AdminDashboard from "./pages/AdminDashboard";
 import MemberDashboard from "./pages/MemberDashboard";
+
 import NotFound from "./pages/NotFound";
 
+
 const App = () => {
+
   return (
+
     <>
+
       <Navbar />
+
 
       <Routes>
 
+
         {/* Public Routes */}
-        <Route path="/" element={<Home />} />
 
-        <Route path="/about" element={<About />} />
+        <Route
+          path="/"
+          element={<Home />}
+        />
 
-        <Route path="/services" element={<Services />} />
+
+        <Route
+          path="/about"
+          element={<About />}
+        />
+
+
+        <Route
+          path="/services"
+          element={<Services />}
+        />
+
 
         <Route
           path="/membership-plans"
           element={<MembershipPlans />}
         />
 
+
         <Route
           path="/contact"
           element={<Contact />}
         />
 
+
+
+        {/* Guest Routes */}
+
         <Route
           path="/login"
-          element={<Login />}
+          element={
+            <GuestRoute>
+              <Login />
+            </GuestRoute>
+          }
         />
+
 
         <Route
           path="/register"
-          element={<Register />}
+          element={
+            <GuestRoute>
+              <Register />
+            </GuestRoute>
+          }
         />
 
 
-        {/* Protected Routes */}
+
+
+        {/* Admin Dashboard */}
 
         <Route
           path="/admin/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="admin">
+
               <AdminDashboard />
+
             </ProtectedRoute>
           }
         />
 
+
+
+
+
+        {/* Member Dashboard */}
 
         <Route
           path="/member/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="member">
+
               <MemberDashboard />
+
             </ProtectedRoute>
           }
         />
-        <Route path="*" element={<NotFound />} />
+
+
+
+
+        {/* Not Found */}
+
+        <Route
+          path="*"
+          element={<NotFound />}
+        />
 
 
       </Routes>
 
+
+
       <Footer />
+
+
     </>
+
   );
+
 };
+
 
 export default App;
