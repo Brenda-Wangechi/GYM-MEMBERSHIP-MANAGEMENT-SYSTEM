@@ -1,14 +1,14 @@
 import React from "react";
 import {
-  LayoutDashboard,
   Users,
   CreditCard,
-  Dumbbell,
-  UserCircle,
-  Activity,
   ClipboardList,
-  LogOut,
+  Activity,
+  Dumbbell,
 } from "lucide-react";
+
+import Sidebar from "../components/Sidebar";
+import StatsCard from "../components/StatsCard";
 
 const Dashboard = () => {
   // Temporary role
@@ -18,63 +18,7 @@ const Dashboard = () => {
     <div className="min-h-screen bg-gray-100 flex">
 
       {/* Sidebar */}
-      <aside className="w-72 bg-white shadow-lg">
-
-        <div className="border-b p-6">
-          <h1 className="text-2xl font-bold">
-            Fit<span className="text-green-600">Gym</span>
-          </h1>
-        </div>
-
-        <nav className="p-5 space-y-2">
-
-          <button className="w-full flex items-center gap-3 bg-green-600 text-white p-3 rounded-lg">
-            <LayoutDashboard size={20} />
-            Dashboard
-          </button>
-
-          <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-green-50 transition">
-            <UserCircle size={20} />
-            Profile
-          </button>
-
-          <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-green-50 transition">
-            <CreditCard size={20} />
-            Membership
-          </button>
-
-          <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-green-50 transition">
-            <ClipboardList size={20} />
-            Workout Plans
-          </button>
-
-          {role === "admin" && (
-            <>
-              <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-green-50 transition">
-                <Users size={20} />
-                Users
-              </button>
-
-              <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-green-50 transition">
-                <Activity size={20} />
-                Trainers
-              </button>
-
-              <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-green-50 transition">
-                <Dumbbell size={20} />
-                Exercises
-              </button>
-            </>
-          )}
-
-          <button className="w-full flex items-center gap-3 p-3 rounded-lg text-red-600 hover:bg-red-50 transition">
-            <LogOut size={20} />
-            Logout
-          </button>
-
-        </nav>
-
-      </aside>
+      <Sidebar role={role} />
 
       {/* Main Content */}
       <main className="flex-1 p-8">
@@ -101,29 +45,29 @@ const Dashboard = () => {
         {/* Stats */}
         <div className="grid md:grid-cols-4 gap-6">
 
-          <div className="bg-white rounded-xl shadow p-6">
-            <Users className="text-green-600 mb-4" size={35} />
-            <h3 className="text-gray-500">Members</h3>
-            <p className="text-3xl font-bold mt-2">120</p>
-          </div>
+          <StatsCard
+            icon={<Users className="text-green-600" size={35} />}
+            label="Members"
+            value="120"
+          />
 
-          <div className="bg-white rounded-xl shadow p-6">
-            <CreditCard className="text-green-600 mb-4" size={35} />
-            <h3 className="text-gray-500">Memberships</h3>
-            <p className="text-3xl font-bold mt-2">95</p>
-          </div>
+          <StatsCard
+            icon={<CreditCard className="text-green-600" size={35} />}
+            label="Memberships"
+            value="95"
+          />
 
-          <div className="bg-white rounded-xl shadow p-6">
-            <ClipboardList className="text-green-600 mb-4" size={35} />
-            <h3 className="text-gray-500">Workout Plans</h3>
-            <p className="text-3xl font-bold mt-2">18</p>
-          </div>
+          <StatsCard
+            icon={<ClipboardList className="text-green-600" size={35} />}
+            label="Workout Plans"
+            value="18"
+          />
 
-          <div className="bg-white rounded-xl shadow p-6">
-            <Activity className="text-green-600 mb-4" size={35} />
-            <h3 className="text-gray-500">Trainers</h3>
-            <p className="text-3xl font-bold mt-2">8</p>
-          </div>
+          <StatsCard
+            icon={<Activity className="text-green-600" size={35} />}
+            label="Trainers"
+            value="8"
+          />
 
         </div>
 

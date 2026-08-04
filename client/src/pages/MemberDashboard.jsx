@@ -9,6 +9,8 @@ import {
   Clock,
 } from "lucide-react";
 
+import StatsCard from "../components/StatsCard";
+
 const MemberDashboard = () => {
   return (
     <div className="min-h-screen bg-gray-100 p-6">
@@ -27,29 +29,29 @@ const MemberDashboard = () => {
       {/* Statistics */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
 
-        <div className="bg-white rounded-xl shadow p-6">
-          <User className="text-green-500 mb-3" size={32} />
-          <h3 className="text-gray-500">Profile Status</h3>
-          <p className="text-2xl font-bold">Complete</p>
-        </div>
+        <StatsCard
+          icon={<User className="text-green-500" size={32} />}
+          label="Profile Status"
+          value="Complete"
+        />
 
-        <div className="bg-white rounded-xl shadow p-6">
-          <CreditCard className="text-blue-500 mb-3" size={32} />
-          <h3 className="text-gray-500">Membership</h3>
-          <p className="text-2xl font-bold">Active</p>
-        </div>
+        <StatsCard
+          icon={<CreditCard className="text-blue-500" size={32} />}
+          label="Membership"
+          value="Active"
+        />
 
-        <div className="bg-white rounded-xl shadow p-6">
-          <Dumbbell className="text-purple-500 mb-3" size={32} />
-          <h3 className="text-gray-500">Workout Plan</h3>
-          <p className="text-2xl font-bold">Assigned</p>
-        </div>
+        <StatsCard
+          icon={<Dumbbell className="text-purple-500" size={32} />}
+          label="Workout Plan"
+          value="Assigned"
+        />
 
-        <div className="bg-white rounded-xl shadow p-6">
-          <Calendar className="text-orange-500 mb-3" size={32} />
-          <h3 className="text-gray-500">Renewal Date</h3>
-          <p className="text-2xl font-bold">30 Aug 2026</p>
-        </div>
+        <StatsCard
+          icon={<Calendar className="text-orange-500" size={32} />}
+          label="Renewal Date"
+          value="30 Aug 2026"
+        />
 
       </div>
 
