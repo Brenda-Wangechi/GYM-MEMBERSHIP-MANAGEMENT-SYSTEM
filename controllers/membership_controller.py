@@ -36,7 +36,8 @@ def create_membership():
         membership_type=data["membership_type"],
         start_date=data["start_date"],
         expiry_date=data["expiry_date"],
-        user_id=data["user_id"]
+        user_id=data["user_id"],
+        workout_plan_id=data.get("workout_plan_id")
     )
 
     db.session.add(membership)
@@ -60,6 +61,10 @@ def update_membership(id):
     membership.expiry_date = data.get(
         "expiry_date",
         membership.expiry_date
+    )
+    membership.workout_plan_id = data.get(
+        "workout_plan_id",
+        membership.workout_plan_id
     )
 
     db.session.commit()

@@ -32,7 +32,8 @@ def register():
     user = User(
         name=data["name"],
         email=data["email"],
-        password=generate_password_hash(data["password"])
+        password=generate_password_hash(data["password"]),
+        role="member"
     )
 
     db.session.add(user)
@@ -68,3 +69,4 @@ def login():
             "role": user.role
         }
     })
+
