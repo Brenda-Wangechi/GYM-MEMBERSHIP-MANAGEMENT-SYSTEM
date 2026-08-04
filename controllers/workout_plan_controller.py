@@ -1,7 +1,18 @@
 from flask import request, jsonify
+from flask_jwt_extended import get_jwt_identity
 from extensions import db
 from models.workout_plan import WorkoutPlan
 from schemas.workout_plan_schema import workout_plan_schema, workout_plans_schema
+
+
+def get_my_workout_plan():
+    # Return the first available workout plan for the member to view.
+    plan = WorkoutPlan.query.first()
+
+    if not plan:
+        return jsonify({"message": "No workout plan found"}), 404
+
+    return jsonify(workout_plan_schema.dump(plan))
 
 
 def get_workout_plans():

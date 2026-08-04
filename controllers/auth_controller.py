@@ -1,19 +1,26 @@
+from functools import wraps
 from flask import request, jsonify
-from flask_jwt_extended import create_access_token, get_jwt_identity
+from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from extensions import db
 from models.user import User
 
 
-def admin_required():
-    user_id = get_jwt_identity()
-    user = User.query.get(user_id)
+def admin_required(fn):
+    """Decorator that requires the JWT identity to be an admin user."""
+    @wraps(fn)
+    @jwt_required()
+    def wrapper(*args, **kwargs):
+        user_id = get_jwt_identity()
+        user = User.query.get(user_id)
 
-    if not user or user.role != "admin":
-        return jsonify({"message": "Admin access required"}), 403
+        if not user or user.role != "admin":
+            return jsonify({"message": "Admin access required"}), 403
 
-    return None
+        return fn(*args, **kwargs)
+
+    return wrapper
 
 
 def register():
@@ -53,7 +60,7 @@ def login():
     token = create_access_token(identity=str(user.id))
 
     return jsonify({
-        "token": token,
+        "access_token": token,
         "user": {
             "id": user.id,
             "name": user.name,

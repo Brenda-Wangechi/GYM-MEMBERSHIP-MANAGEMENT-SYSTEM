@@ -1,7 +1,18 @@
 from flask import request, jsonify
+from flask_jwt_extended import get_jwt_identity
 from extensions import db
 from models.membership import Membership
 from schemas.membership_schema import membership_schema, memberships_schema
+
+
+def get_my_membership():
+    user_id = get_jwt_identity()
+    membership = Membership.query.filter_by(user_id=user_id).first()
+
+    if not membership:
+        return jsonify({"message": "No membership found"}), 404
+
+    return jsonify(membership_schema.dump(membership))
 
 
 def get_memberships():
