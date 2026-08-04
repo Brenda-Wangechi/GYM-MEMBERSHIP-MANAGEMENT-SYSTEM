@@ -9,8 +9,10 @@ class Membership(db.Model):
     expiry_date = db.Column(db.Date, nullable=False)
 
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), unique=True)
+    workout_plan_id = db.Column(db.Integer, db.ForeignKey("workout_plans.id"))
 
     user = db.relationship("User", back_populates="membership")
+    workout_plan = db.relationship("WorkoutPlan", back_populates="memberships")
 
     def __repr__(self):
         return f"<Membership {self.membership_type}>"

@@ -13,6 +13,7 @@ class WorkoutPlan(db.Model):
 
     trainer = db.relationship("Trainer", back_populates="workout_plans")
     exercises = db.relationship("WorkoutPlanExercise", back_populates="workout_plan", cascade="all, delete-orphan")
+    memberships = db.relationship("Membership", back_populates="workout_plan")
 
     def __repr__(self):
         return f"<WorkoutPlan {self.name}>"
